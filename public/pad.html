@@ -127,7 +127,7 @@ const DASH_CD = 1300;
 
 // Identidade guardada no aparelho: se a tela apagar ou a página recarregar, o jogador volta sozinho.
 const params=new URLSearchParams(location.search);
-const slot='.'+params.get('s')+'.'+(params.get('p') || '');
+const slot='.'+params.get('s')?.toUpperCase()+'.'+(params.get('p') || '');
 const store = {
   get(k) { try { return localStorage.getItem(k + slot); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k + slot, v); } catch {} },

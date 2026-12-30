@@ -1,0 +1,12 @@
+**
+!server.js
+!package.json
+!package-lock.json
+!games/
+!games/*.js
+!lib/
+!lib/*.js
+!public/
+!public/*.html
+!public/*.css
+!public/*.js

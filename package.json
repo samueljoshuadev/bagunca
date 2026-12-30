@@ -4,10 +4,15 @@
   "private": true,
   "description": "Jogos de festa: a TV é a tela, o celular é o controle.",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test"
   },
   "dependencies": {
     "qrcode": "^1.5.4",
     "ws": "^8.18.0"
+  },
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
   }
 }

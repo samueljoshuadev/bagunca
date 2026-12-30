@@ -119,3 +119,35 @@ test('abandono do anfitrião transfere a coroa',t=>{
   assert.equal(tv.state.host,pads[1].id);
   r.close();
 });
+test('Fachada permite a jogada do turno e ignora a dos demais',()=>{
+  const {r,pads,run,tv}=fixture(3);
+  pads[0].command({t:'start',game:'fachada'});
+  run(g=>g?.sub==='turn');
+  const id=tv.state.game.turn;
+  const move={t:'g',a:'act',kind:'bico'};
+  pads.find(p=>p.id!==id).command(move);r.tick(.1);
+  assert.equal(tv.state.game.sub,'turn');
+  const before=tv.state.game.seats[id].gems;
+  pads.find(p=>p.id===id).command(move);r.tick(.1);
+  assert.equal(tv.state.game.seats[id].gems,before+1);
+  r.close();
+});
+test('Infiltrados permite escolher equipe e jogar cartas sem revelar papéis',()=>{
+  const {r,pads,run,tv}=fixture(5);
+  pads[0].command({t:'start',game:'infiltrados'});
+  run(g=>g?.sub==='draft');
+  const find=id=>pads.find(p=>p.id===id);
+  for(let i=0;i<5 && tv.state.game.sub==='draft';i++){
+    const g=tv.state.game;
+    find(g.picker).command({t:'g',a:'pick',target:pads.find(p=>!g.crew.includes(p.id)).id});
+    r.tick(.1);
+  }
+  assert.equal(tv.state.game.sub,'job');
+  assert.equal(tv.state.game.roles,null);
+  for(const id of tv.state.game.crew)find(id).command({t:'g',a:'play',card:'work'});
+  r.tick(.1);
+  assert.equal(tv.state.game.played.length,tv.state.game.crew.length);
+  run(g=>g.sub==='result');
+  assert.ok(tv.state.game.vault>0);
+  r.close();
+});

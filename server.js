@@ -27,6 +27,7 @@ const data = process.env.DATA_DIR || path.join(__dirname,'.data');
 const file = path.join(data,'rooms.json');
 const origin = process.env.PUBLIC_URL ? new URL(process.env.PUBLIC_URL).origin : '';
 const rooms = new Map();
+if (origin && !origin.startsWith('https://')) throw Error('PUBLIC_URL exige HTTPS');
 const db = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file,'utf8')) : {};
 function save() {
   try {
@@ -48,11 +49,13 @@ function valid(req) {
 }
 // ---------- HTTP ----------
 const server = http.createServer(async (req, res) => {
+  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; connect-src 'self' ws: wss:");
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('X-Frame-Options','DENY');
+  if (!req.url.startsWith('/')) { res.writeHead(400); return res.end(); }
   const url = new URL('http://x'+req.url);
-  const code = url.searchParams.get('s');
+  const code = url.searchParams.get('s')?.toUpperCase();
   if (url.pathname === '/rooms' && req.method === 'POST' && valid(req)) {
     if (rooms.size >= 64) { res.writeHead(503); return res.end(); }
     let key;
@@ -65,7 +68,7 @@ const server = http.createServer(async (req, res) => {
     res.setHeader('Content-Type','text/html; charset=utf-8');
     return res.end(fs.readFileSync(path.join(PUB,'entry.html')));
   }
-  if (code && !openRoom(code)) { res.writeHead(404,{'Content-Type':'text/html; charset=utf-8'}); return res.end('Sala indisponível. <a href="/">Tentar outro código</a>'); }
+  if (code && (!/^[A-F0-9]{8}$/.test(code) || !db[code])) { res.writeHead(404,{'Content-Type':'text/html; charset=utf-8'}); return res.end('Sala indisponível. <a href="/">Tentar outro código</a>'); }
 
   const file = url.pathname === '/' ? 'pad.html' : url.pathname === '/tv' ? 'tv.html' : null;
   if (file) {
@@ -101,7 +104,7 @@ const wss = new WebSocketServer({ server, path:'/ws', maxPayload:4096, verifyCli
 wss.on('connection',(ws,req)=>{
   ws.on('error',()=>ws.terminate());
   const q = new URL(req.url,'http://x').searchParams;
-  const target = openRoom(q.get('s'));
+  const target = openRoom(q.get('s')?.toUpperCase());
   if (!target || wss.clients.size > 512) return ws.close(4004);
   const local = !origin && ['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)
     && /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host);

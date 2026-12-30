@@ -124,7 +124,7 @@ body[data-dom] #cv,body[data-dom] #hud,body[data-dom] #banner,body[data-dom] #ov
     </div>
     <div class="qr">
       <img id="qr" alt="QR code para entrar na sala">
-      <div><span>Aponte a câmera ou digite</span><b id="url"></b><small>Use o link ou o código da sala</small></div>
+      <div><span>Aponte a câmera ou digite</span><b id="url"></b><small id="roomCode"></small></div>
     </div>
   </aside>
   <section class="main">
@@ -240,6 +240,7 @@ function hideOverlay() { const el = $('#overlay'); el.classList.remove('on'); el
 function onState() {
   document.body.dataset.phase = S.phase;
   const host = S.url.replace(/^https?:\/\//, '');
+  $('#roomCode').textContent='Sala '+S.code;
   $('#url').textContent = host; $('#hudUrl').textContent = host;
   if (S.phase === 'lobby') {
     if (!$('#qr').src) $('#qr').src='/qr.svg?s='+S.code;
