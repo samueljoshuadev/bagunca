@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#26144f">
+<title>Bagunça</title>
+<link rel="stylesheet" href="/fachada.css">
+<link rel="stylesheet" href="/infiltrados.css">
+<style>
+:root{--ink:#fff8ee;--dim:#c9bfe6;--sun:#ffd23f;--c:#ffd23f;--card:rgba(255,255,255,.08);--line:rgba(255,255,255,.16);--ease-out:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{position:fixed;inset:0;background:radial-gradient(130% 100% at 15% 0%,#4a2a8c,#26144f 45%,#150a30);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+button{font:inherit;color:inherit}
+.view{position:absolute;inset:0;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 18px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 20px) calc(env(safe-area-inset-left) + 20px)}
+.view.on{display:flex}
+.av{display:inline-grid;place-items:center;width:1.9em;height:1.9em;border-radius:50%;background:color-mix(in srgb,var(--c) 30%,#170c36);box-shadow:inset 0 0 0 .13em var(--c);line-height:1;flex:none}
+
+/* entrada */
+#boot{align-items:center;justify-content:center}
+#join{align-items:center;justify-content:center;gap:14px;overflow:auto}
+.logo{font-size:44px;font-weight:900;color:var(--sun);text-shadow:0 3px 0 #c2410c;transform:rotate(-3deg);margin-bottom:6px}
+form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px}
+.lbl{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-top:6px}
+input{font:inherit;font-size:20px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:13px 14px;outline:none;user-select:text;-webkit-user-select:text;width:100%}
+input:focus{border-color:var(--sun)}
+.emojis{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.em{font-size:26px;aspect-ratio:1;border-radius:14px;border:2px solid transparent;background:var(--card);padding:0;transition:transform .12s var(--ease-out)}
+.em:active{transform:scale(.94)}
+.em.on{border-color:var(--sun);background:rgba(255,210,63,.18)}
+.btn{font-size:19px;font-weight:900;color:#2a1a00;background:var(--sun);border:0;border-radius:16px;padding:15px 18px;box-shadow:0 5px 0 #c98a00;transition:transform .12s var(--ease-out);margin-top:8px;width:100%;max-width:360px}
+.btn:active{transform:translateY(3px) scale(.985)}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.link{font-size:14px;color:var(--dim);background:none;border:0;text-decoration:underline;padding:10px;margin-left:auto}
+
+/* sala */
+#lobby{gap:14px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.me{display:flex;align-items:center;gap:12px}
+.me .av{font-size:26px}
+.me b{font-size:20px;display:block}
+.me small{display:block;color:var(--dim);font-size:13px;font-weight:600}
+.pick{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.g{position:relative;flex:none;border-radius:22px;padding:18px;background:var(--g);overflow:hidden;text-align:left;border:0;color:#fff;display:block;width:100%;transition:transform .14s var(--ease-out)}
+.g:active{transform:scale(.975)}
+.g[disabled]{opacity:.5}
+.g span{display:block}
+.g .ic{position:absolute;right:12px;top:6px;font-size:64px;transform:rotate(8deg)}
+.g .kind{font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:rgba(0,0,0,.28);border-radius:99px;padding:4px 10px;display:inline-block}
+.g .h{font-size:26px;font-weight:900;margin:8px 0 4px}
+.g .p{font-size:14px;font-weight:600;opacity:.94;max-width:78%}
+.g .go{display:inline-block;margin-top:12px;background:#fff;color:#1b1035;border-radius:99px;padding:8px 16px;font-size:15px;font-weight:900}
+.wait{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;color:var(--dim);font-weight:600;font-size:17px}
+.wait .big{font-size:64px}
+
+/* controle */
+#pad{padding:0}
+.strip{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 14px) 10px calc(env(safe-area-inset-left) + 14px);font-size:16px;background:rgba(0,0,0,.25)}
+.strip .info{margin-left:auto;color:var(--sun);font-variant-numeric:tabular-nums;font-size:14px}
+.x{font-size:13px;color:var(--dim);background:var(--card);border:0;border-radius:99px;padding:7px 12px}
+.zones{flex:1;display:flex;min-height:0;position:relative}
+.zone{flex:1;position:relative;touch-action:none;overflow:hidden}
+#stick{border-right:1px dashed var(--line)}
+.zl{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);text-align:center;font-size:12px;letter-spacing:.14em;color:var(--dim);opacity:.75;pointer-events:none}
+#base{position:absolute;left:0;top:0;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 3px var(--line);pointer-events:none;opacity:.55;transition:opacity .15s}
+#base.on{opacity:1}
+#knob{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:var(--c);box-shadow:0 4px 0 rgba(0,0,0,.3),inset 0 0 0 3px rgba(255,255,255,.6)}
+#act{display:grid;place-items:center}
+.actbtn{width:min(78%,46dvh,190px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9db8,#ff3d77 60%,#c81d55);box-shadow:0 8px 0 #8f1039,0 18px 30px rgba(0,0,0,.4);display:grid;place-items:center;font-size:clamp(12px,min(5.4vw,6.5dvh),24px);font-weight:900;color:#fff;letter-spacing:.04em;pointer-events:none;transition:transform .09s var(--ease-out),box-shadow .09s var(--ease-out)}
+#act.down .actbtn{transform:translateY(6px) scale(.97);box-shadow:0 2px 0 #8f1039,0 8px 16px rgba(0,0,0,.4)}
+#act.cool .actbtn{filter:saturate(.45) brightness(.8)}
+.msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(14,8,36,.85);border-radius:99px;padding:8px 16px;font-size:15px;white-space:nowrap;pointer-events:none;transition:opacity .2s;max-width:92%;overflow:hidden;text-overflow:ellipsis;z-index:2}
+.msg:empty{opacity:0}
+#fin{position:absolute;inset:0;background:rgba(14,8,36,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;z-index:3}
+#fin.on{display:flex}
+#fin h1{font-size:34px;font-weight:900;line-height:1.1}
+#fin p{color:var(--dim);font-weight:600;font-size:17px;margin-bottom:6px}
+
+#off{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);background:#ff5d5d;color:#fff;border-radius:99px;padding:7px 14px;font-size:13px;z-index:9}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,8px);background:#fff;color:#1b1035;border-radius:99px;padding:10px 18px;font-size:15px;opacity:0;transition:opacity .2s var(--ease-out),transform .2s var(--ease-out);pointer-events:none;z-index:9;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<div id="boot" class="view on"><div class="logo">BAGUNÇA</div></div>
+
+<div id="join" class="view">
+  <div class="logo">BAGUNÇA</div>
+  <form id="jf" autocomplete="off">
+    <label class="lbl" for="nm">Seu nome</label>
+    <input id="nm" maxlength="12" placeholder="Ex.: Vó Lúcia" enterkeyhint="go" autocapitalize="words" autocorrect="off" spellcheck="false">
+    <div class="lbl">Seu bicho</div>
+    <div id="emojis" class="emojis"></div>
+    <button class="btn" id="joinBtn" type="submit">Entrar na sala</button>
+  </form>
+</div>
+
+<div id="lobby" class="view"></div>
+
+<div id="pad" class="view">
+  <div class="strip"><span class="av" id="padAv"></span><b id="padName"></b><span class="info" id="padInfo"></span><button class="x" id="quit" hidden>sair</button></div>
+  <div class="zones">
+    <div class="msg" id="padMsg"></div>
+    <div id="stick" class="zone"><div id="base"><div id="knob"></div></div><span class="zl">ANDA</span></div>
+    <div id="act" class="zone"><div class="actbtn" id="actLbl">TRANCO</div></div>
+    <div id="fin"></div>
+  </div>
+</div>
+
+<div id="fx" class="view fx-root fx-pad"></div>
+
+<div id="off" hidden>Reconectando…</div>
+<div id="toast"></div>
+
+<script src="/fachada.js"></script>
+<script src="/infiltrados.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const EMOJIS = ['🦊', '🐼', '🦁', '🐸', '🐙', '🦄', '🐧', '🐯', '🐨', '🐵', '🦉', '🐶', '🐱', '🐷', '🦖', '🐝', '🐢', '🦩'];
+const DASH_CD = 1300;
+
+// Identidade guardada no aparelho: se a tela apagar ou a página recarregar, o jogador volta sozinho.
+const slot = new URLSearchParams(location.search).get('p') || '';
+const store = {
+  get(k) { try { return localStorage.getItem(k + slot); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k + slot, v); } catch {} },
+};
+let id = store.get('bagunca.id');
+if (!id) { id = Math.random().toString(36).slice(2) + Date.now().toString(36); store.set('bagunca.id', id); }
+let saved = null; try { saved = JSON.parse(store.get('bagunca.me')); } catch {}
+
+let ws = null, S = null, me = null, view = 'boot', editing = false, pick = EMOJIS[0];
+let lobbySig = '', finSig = '', bootUntil = Date.now() + 1200, toastTimer = 0, quitArmed = 0;
+
+const send = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('on'), 2400); }
+
+function connect() {
+  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?role=pad&id=${encodeURIComponent(id)}`);
+  ws.onopen = () => { $('#off').hidden = true; if (saved) send({ t: 'join', ...saved }); };
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.t === 's') { S = m; S._at = performance.now(); render(); }
+    else if (m.t === 'buzz') buzz(250);
+    else if (m.t === 'toast') toast(m.msg);
+  };
+  ws.onclose = () => { $('#off').hidden = false; setTimeout(connect, 1000); };
+}
+
+function show(v) {
+  for (const el of document.querySelectorAll('.view')) el.classList.toggle('on', el.id === v);
+}
+
+function render() {
+  if (!S) return;
+  me = S.players.find(p => p.id === id) || null;
+  document.documentElement.style.setProperty('--c', me ? me.color : '#ffd23f');
+  const cards = S.phase === 'game' && S.games.find(x => x.key === S.game.key).dom; // jogo de cartas tem tela própria
+  let v = (!me || editing) ? 'join' : S.phase === 'lobby' ? 'lobby' : cards ? 'fx' : 'pad';
+  if (v === 'join' && !editing && saved && Date.now() < bootUntil) v = 'boot'; // entrando sozinho, sem piscar o formulário
+  if (v !== view) {
+    if (view === 'fx') { const fx = $('#fx'); fx.innerHTML = ''; delete fx.dataset.game; } // saiu do jogo de cartas: não sobra carta secreta na tela
+    view = v; show(v); lobbySig = ''; finSig = '';
+    if (v === 'join') mountJoin();
+    if (v === 'pad') { release(); idle(); }
+  }
+  if (v === 'lobby') renderLobby();
+  if (v === 'pad') renderPad();
+  if (v === 'fx') DOMGAMES[S.game.key].pad.render(S, { root: $('#fx'), id, send, buzz });
+}
+setTimeout(render, 1300);
+
+// ---------- Entrada ----------
+function mountJoin() {
+  pick = (saved && saved.emoji) || EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+  $('#nm').value = saved ? saved.name : '';
+  $('#emojis').innerHTML = EMOJIS.map(e => `<button type="button" class="em ${e === pick ? 'on' : ''}" data-e="${e}">${e}</button>`).join('');
+  $('#joinBtn').textContent = me ? 'Salvar' : 'Entrar na sala';
+}
+$('#emojis').addEventListener('click', e => {
+  const b = e.target.closest('.em'); if (!b) return;
+  pick = b.dataset.e;
+  for (const el of document.querySelectorAll('.em')) el.classList.toggle('on', el === b);
+});
+$('#jf').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#nm').value.replace(/\s+/g, ' ').trim().slice(0, 12);
+  if (!name) { $('#nm').focus(); toast('Escreve seu nome primeiro'); return; }
+  saved = { name, emoji: pick };
+  store.set('bagunca.me', JSON.stringify(saved));
+  editing = false; bootUntil = Date.now() + 1200;
+  $('#nm').blur();
+  send({ t: 'join', ...saved });
+  render();
+});
+
+// ---------- Sala ----------
+function renderLobby() {
+  const host = S.host === id, hp = S.players.find(p => p.id === S.host), on = S.players.filter(p => p.on).length;
+  const sig = JSON.stringify([host, hp && hp.name, on, me.name, me.emoji, me.tro]);
+  if (sig === lobbySig) return; lobbySig = sig;
+  const head = `<div class="me"><span class="av">${me.emoji}</span><div><b>${esc(me.name)}</b><small>${on} na sala${me.tro ? ' · 🏆 ' + me.tro : ''}</small></div><button class="link" id="edit">trocar</button></div>`;
+  const body = host
+    ? `<div class="pick">👑 Você escolhe o jogo</div>` + S.games.map(g => {
+        const need = on < g.min;
+        return `<button class="g ${g.dom ? 'noir' : ''}" data-g="${g.key}" style="--g:linear-gradient(160deg,${g.color[0]},${g.color[1]})" ${need ? 'disabled' : ''}>
+          ${g.dom ? DOMGAMES[g.key].tile(S) : `<span class="ic">${g.icon}</span>`}<span class="kind">${g.kind}</span><span class="h">${g.name}</span><span class="p">${g.how}</span>
+          <span class="go">${need ? `Precisa de ${g.min} ${g.min === 1 ? 'jogador' : 'jogadores'}` : 'Jogar ▶'}</span></button>`;
+      }).join('')
+    : `<div class="wait"><div class="big">📺</div><div>Olha pra TV.<br>${hp ? esc(hp.name) : 'O anfitrião'} está escolhendo o jogo.</div></div>`;
+  $('#lobby').innerHTML = head + body;
+}
+$('#lobby').addEventListener('click', e => {
+  if (e.target.closest('#edit')) { editing = true; render(); return; }
+  const g = e.target.closest('[data-g]');
+  if (g && !g.disabled) send({ t: 'start', game: g.dataset.g });
+});
+
+// ---------- Controle ----------
+function renderPad() {
+  const g = S.game, def = S.games.find(x => x.key === g.key), host = S.host === id;
+  const nameOf = pid => { const p = S.players.find(x => x.id === pid); return p ? p.name : 'Alguém'; };
+  $('#padAv').textContent = me.emoji; $('#padName').textContent = me.name;
+  $('#actLbl').textContent = def.action;
+  $('#quit').hidden = !host;
+  const inRound = g.playing.includes(id);
+  let msg = '', info = '';
+  if (g.key === 'boia') {
+    info = `${g.scores[id] || 0} pts${g.round ? ` · ${g.round}/${g.rounds}` : ''}`;
+    if (g.sub === 'intro') msg = 'Olha pra TV 👀';
+    else if (!inRound) msg = 'Você entra na próxima rodada';
+    else if (g.sub === 'countdown') msg = 'Prepara…';
+    else if (g.sub === 'roundEnd') msg = g.winner === id ? 'Você venceu a rodada! 🏆' : `${nameOf(g.winner)} venceu a rodada`;
+    else if (g.out.includes(id)) msg = 'Caiu na água 💦 Volta na próxima';
+  } else {
+    info = g.wave ? `Onda ${g.wave}/${g.waves} · 🍗 ${g.hp}` : '';
+    if (g.sub === 'intro') msg = 'Olha pra TV 👀';
+    else if (g.sub === 'countdown') msg = 'Prepara…';
+  }
+  $('#padMsg').textContent = g.sub === 'final' ? '' : msg; $('#padInfo').textContent = info;
+
+  const fin = $('#fin');
+  if (g.sub !== 'final') { fin.classList.remove('on'); finSig = ''; return; }
+  const sig = g.key + host + S.host;
+  if (sig === finSig) return; finSig = sig;
+  let title, sub;
+  if (g.key === 'boia') {
+    const pos = (g.ranking || []).indexOf(id);
+    title = pos === 0 ? '🏆 Você é o Rei da Boia!' : pos > 0 ? `${pos + 1}º lugar` : 'Fim de jogo';
+    sub = `${g.scores[id] || 0} pontos`;
+  } else {
+    const r = g.result || { kills: {} };
+    title = r.win ? '🎉 Ceia salva!' : '🦴 Comeram a ceia';
+    sub = `Você espantou ${r.kills[id] || 0} bichos`;
+  }
+  fin.innerHTML = `<h1>${title}</h1><p>${sub}</p>` + (host
+    ? `<button class="btn" data-a="again">Jogar de novo</button><button class="btn ghost" data-a="back">Voltar ao painel</button>`
+    : `<p>${esc(nameOf(S.host))} decide o que vem agora.</p>`);
+  fin.classList.add('on');
+  release();
+}
+$('#fin').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || !S || !S.game) return;
+  if (b.dataset.a === 'again') send({ t: 'start', game: S.game.key }); else send({ t: 'back' });
+});
+$('#quit').addEventListener('click', () => {
+  const b = $('#quit');
+  if (Date.now() < quitArmed) { quitArmed = 0; b.textContent = 'sair'; send({ t: 'back' }); return; }
+  quitArmed = Date.now() + 2500; b.textContent = 'encerrar?';
+  setTimeout(() => { if (Date.now() >= quitArmed) b.textContent = 'sair'; }, 2600);
+});
+
+// Direcional flutuante: nasce onde o dedo encosta e acompanha se o dedo passar do limite.
+const stick = $('#stick'), base = $('#base'), knob = $('#knob'), MAXR = 56;
+let sid = null, ox = 0, oy = 0, sx = 0, sy = 0, lx = 0, ly = 0;
+function place() { base.style.transform = `translate(${ox}px,${oy}px)`; }
+function idle() { const r = stick.getBoundingClientRect(); ox = r.width / 2; oy = r.height / 2; place(); knob.style.transform = ''; }
+function release() { sid = null; sx = sy = 0; base.classList.remove('on'); knob.style.transform = ''; idle(); flush(); }
+function move(e) {
+  if (e.pointerId !== sid) return;
+  const r = stick.getBoundingClientRect();
+  let dx = e.clientX - r.left - ox, dy = e.clientY - r.top - oy;
+  const d = Math.hypot(dx, dy);
+  if (d > MAXR) { const k = (d - MAXR) / d; ox += dx * k; oy += dy * k; place(); dx *= MAXR / d; dy *= MAXR / d; }
+  knob.style.transform = `translate(${dx}px,${dy}px)`;
+  sx = dx / MAXR; sy = dy / MAXR;
+}
+stick.addEventListener('pointerdown', e => {
+  if (sid !== null) return;
+  sid = e.pointerId;
+  try { stick.setPointerCapture(sid); } catch {}
+  const r = stick.getBoundingClientRect();
+  ox = e.clientX - r.left; oy = e.clientY - r.top; place();
+  base.classList.add('on');
+  move(e);
+});
+stick.addEventListener('pointermove', move);
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) stick.addEventListener(ev, e => { if (e.pointerId === sid) release(); });
+
+function flush() {
+  const dead = Math.hypot(sx, sy) < .12, x = dead ? 0 : +sx.toFixed(2), y = dead ? 0 : +sy.toFixed(2);
+  if (x === lx && y === ly) return;
+  lx = x; ly = y;
+  send({ t: 'i', x, y });
+}
+setInterval(flush, 33);
+
+// Botão de ação: o lado direito inteiro é o botão.
+const act = $('#act');
+let coolTimer = 0;
+act.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  act.classList.add('down');
+  send({ t: 'd' });
+  if (!act.classList.contains('cool')) {
+    buzz(12);
+    act.classList.add('cool');
+    clearTimeout(coolTimer); coolTimer = setTimeout(() => act.classList.remove('cool'), DASH_CD);
+  }
+});
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) act.addEventListener(ev, () => act.classList.remove('down'));
+
+addEventListener('resize', () => { if (view === 'pad' && sid === null) idle(); });
+addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('gesturestart', e => e.preventDefault());
+addEventListener('dblclick', e => e.preventDefault());
+document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
+
+connect();
+</script>
+</body>
+</html>

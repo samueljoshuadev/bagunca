@@ -1,0 +1,87 @@
+/* Infiltrados: usa a mesa, as cartas e o relógio do Fachada. Aqui fica só o que é dele. */
+
+/* ---------- TV ---------- */
+.in-vault{position:absolute;left:50%;top:calc(var(--u)*1.7);transform:translateX(-50%);display:flex;align-items:center;gap:calc(var(--u)*1.1);white-space:nowrap}
+.in-vault b{font:600 calc(var(--u)*.82)/1 var(--f-sans);letter-spacing:.26em;text-transform:uppercase;color:var(--f-gold)}
+.in-vault span{font:600 calc(var(--u)*1.05)/1 var(--f-sans);color:var(--f-smoke);font-variant-numeric:tabular-nums}
+.in-gems{display:flex;gap:calc(var(--u)*.32)}
+.in-gems i{width:calc(var(--u)*1.75);height:calc(var(--u)*1.75);color:var(--f-gold-l);opacity:.16;transition:opacity .4s}
+.in-gems i svg{width:100%;height:100%}
+.in-gems i.on{opacity:1;filter:drop-shadow(0 0 calc(var(--u)*.5) rgba(233,217,168,.55))}
+.in-gems i.new{animation:in-gem .5s var(--f-out) both;animation-delay:calc(var(--i)*140ms + 200ms)}
+@keyframes in-gem{from{opacity:.16;transform:translateY(-60%) scale(1.5)}}
+
+.in-seat.is-crew{border-color:var(--f-gold);background:linear-gradient(180deg,rgba(64,50,20,.92),rgba(22,19,12,.82))}
+.in-seat.is-cold{opacity:.5}
+.in-seat.is-out{opacity:.5;filter:grayscale(.7)}
+.in-dots:empty{display:none}
+.in-dots{display:flex;gap:calc(var(--u)*.3);margin-top:calc(var(--u)*.55);height:calc(var(--u)*.66)}
+.in-dots i{width:calc(var(--u)*.66);height:calc(var(--u)*.66);border-radius:50%;box-shadow:inset 0 0 0 1px rgba(201,169,97,.45);flex:none}
+.in-dots i.c{background:var(--f-gold-l);box-shadow:none}
+.in-dots i.a{background:var(--f-blood-l);box-shadow:none}
+.in-dots i.x{background:var(--f-blood);box-shadow:0 0 0 1px var(--f-paper)}
+
+.in-mid{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:calc(var(--u)*46)}
+.in-slots{display:flex;gap:calc(var(--u)*3);margin:calc(var(--u)*2.2) 0 calc(var(--u)*.6)}
+.in-slot{position:relative;width:calc(var(--u)*8.4);display:grid;justify-items:center;gap:calc(var(--u)*.7)}
+.in-slot .fx-med,.in-q{width:calc(var(--u)*5.6);height:calc(var(--u)*5.6);font-size:calc(var(--u)*3.2)}
+.in-q{border-radius:50%;border:1px dashed rgba(201,169,97,.55);display:grid;place-items:center;font:400 calc(var(--u)*2.4)/1 var(--f-serif);color:var(--f-smoke)}
+.in-slot b{font:400 calc(var(--u)*1.5)/1.1 var(--f-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.in-slot em{position:absolute;top:calc(var(--u)*-1.3);font:700 calc(var(--u)*.66)/1 var(--f-sans);font-style:normal;letter-spacing:.18em;text-transform:uppercase;padding:.4em .55em .32em .7em;background:var(--f-gold);color:var(--f-ink);border-radius:calc(var(--u)*.12);z-index:1}
+.in-slot+.in-slot::before{content:"";position:absolute;left:calc(var(--u)*-2.5);top:calc(var(--u)*2.8);width:calc(var(--u)*2);height:1px;background:var(--f-gold);opacity:.6}
+.in-slot.new{animation:fx-rise .4s var(--f-out) both}
+
+.in-box .fx-stage.wide .fx-col{max-width:calc(var(--u)*18)}
+.in-box .fx-stage.wide .fx-timer{width:calc(var(--u)*15)}
+.in-cards{display:flex;gap:calc(var(--u)*.8);flex:none}
+.in-cards .fx-card{--w:calc(var(--u)*var(--cw,8.6));transition:opacity .35s var(--f-out),transform .35s var(--f-out)}
+.in-cards .fx-card.ghost{opacity:.2;transform:translateY(6%)}
+
+.in-hist{position:absolute;left:calc(var(--u)*2.6);bottom:calc(var(--u)*1.8);width:calc(var(--u)*20);display:flex;flex-wrap:wrap;gap:calc(var(--u)*.5)}
+.in-chip{display:flex;align-items:center;gap:calc(var(--u)*.4);padding:calc(var(--u)*.38) calc(var(--u)*.6);border:1px solid rgba(201,169,97,.4);border-radius:calc(var(--u)*.2);background:rgba(14,13,11,.6);font:600 calc(var(--u)*1.02)/1 var(--f-sans);color:var(--f-gold-l);animation:fx-rise .4s var(--f-out) both}
+.in-chip b{font:400 calc(var(--u)*1.05)/1 var(--f-serif);color:var(--f-smoke);min-width:1.1em}
+.in-chip svg{width:calc(var(--u)*1.15);height:calc(var(--u)*1.15)}
+.in-chip em{font-style:normal;font-variant-numeric:tabular-nums}
+.in-chip.a{border-color:var(--f-blood-l);color:var(--f-blood-l)}
+
+.in-side{font:700 calc(var(--u)*.7)/1 var(--f-sans);letter-spacing:.18em;text-transform:uppercase;padding:.45em .6em .36em .75em;border-radius:calc(var(--u)*.12);background:var(--f-gold);color:var(--f-ink);flex:none}
+.in-side.mole{background:var(--f-blood);color:var(--f-paper)}
+.in-side.d{background:#2a2822;color:var(--f-smoke)}
+
+/* com quatro jogos no painel, os cartões ficam mais estreitos */
+.cards:has(.gcard:nth-child(4)) .gcard{padding:calc(var(--u)*1.6)}
+.cards:has(.gcard:nth-child(4)) .gcard h2{font-size:calc(var(--u)*2.7)}
+.cards:has(.gcard:nth-child(4)) .gcard p{font-size:calc(var(--u)*1.2)}
+.cards:has(.gcard:nth-child(4)) .gcard .ic{font-size:calc(var(--u)*8.4)}
+.cards:has(.gcard:nth-child(4)) .gcard.noir .kind{left:calc(var(--u)*1.6);top:calc(var(--u)*1.6)}
+.cards:has(.gcard:nth-child(4)) .fx-tile{right:calc(var(--u)*1.5);top:calc(var(--u)*4.6)}
+.cards:has(.gcard:nth-child(4)) .fx-tile .fx-card{--w:calc(var(--u)*6.4);margin-left:calc(var(--u)*-3.4)}
+
+/* ---------- Celular ---------- */
+.in-idbig{background:none;border:0;padding:0;align-self:center;margin:6px 0 2px;transition:transform .16s var(--f-out)}
+.in-idbig:active{transform:scale(.97)}
+.in-idbig .fx-card{--w:min(54vw,32dvh)}
+.in-secret{display:none}
+.fp.peek .in-secret{display:block}
+.fp.peek .in-cover{display:none}
+.in-id{display:flex;align-items:center;gap:14px;padding:10px 14px 14px}
+.in-idbtn{background:none;border:0;padding:0;flex:none;transition:transform .16s var(--f-out)}
+.in-idbtn:active{transform:scale(.95)}
+.in-idbtn .fx-card{--w:52px}
+.in-idtx{min-width:0;font:400 14px/1.32 var(--f-text);color:var(--f-dim)}
+.in-idtx b{color:var(--f-paper)}
+.in-idtx>span{display:block;font:600 10px/1 var(--f-sans);letter-spacing:.2em;text-transform:uppercase;color:var(--f-smoke);margin-bottom:5px}
+.in-pick button{transition:transform .16s var(--f-out),opacity .16s}
+.in-pick.has button:not(.sel){opacity:.42}
+.in-pick button.sel{transform:translateY(-6px)}
+.in-pick .fx-card{--w:min(27vw,118px)}
+.fp-tg small{flex:none}
+
+@media (orientation:landscape) and (max-height:520px){
+  .in-id{flex-direction:column;justify-content:center;text-align:center}
+  .in-idbig .fx-card{--w:min(22vw,52dvh)}
+}
+@media (prefers-reduced-motion:reduce){
+  .in-gems i.new,.in-slot.new,.in-chip{animation:none}
+  .in-cards .fx-card{transition:none}
+}
