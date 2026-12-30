@@ -48,6 +48,8 @@ module.exports = {
   intro: INTRO,
 
   create(api) {
+    const waves = api.settings.short ? [WAVES[0],WAVES[2],WAVES[4],WAVES[7]] : WAVES;
+    const speed = api.settings.hard ? 1.2 : 1;
     const g = { sub: 'intro', t: 0, clock: 0, hp: HP0, wave: 0, bodies: new Map(), enemies: [], queue: [], gap: 1, spawnT: 0, rest: 0, kills: {}, total: 0, eid: 1, result: null };
 
     function syncPlayers() {
@@ -65,7 +67,7 @@ module.exports = {
       const n = Math.max(1, api.players().length);
       const scale = 0.5 + 0.5 * n;
       const q = [];
-      for (const [type, count] of Object.entries(WAVES[g.wave - 1])) {
+      for (const [type, count] of Object.entries(waves[g.wave - 1])) {
         const k = type === 'boss' ? 1 : Math.round(count * scale);
         for (let i = 0; i < k; i++) q.push(type);
       }
@@ -75,7 +77,7 @@ module.exports = {
       g.queue = q;
       g.gap = (8 + g.wave * 0.9) / q.length;
       g.spawnT = 0; g.rest = 2.5;
-      api.emit({ e: 'wave', n: g.wave, last: g.wave === WAVES.length });
+      api.emit({ e: 'wave', n: g.wave, last: g.wave === waves.length });
       api.changed();
     }
 
@@ -139,7 +141,7 @@ module.exports = {
         }
         const k = Math.exp(-5 * dt);
         e.kx *= k; e.ky *= k; e.inv -= dt;
-        e.x += (ux * T.sp + e.kx) * dt; e.y += (uy * T.sp + e.ky) * dt;
+        e.x += (ux * T.sp * speed + e.kx) * dt; e.y += (uy * T.sp * speed + e.ky) * dt;
         if (Math.abs(ux) > 0.15) e.dir = ux > 0 ? 1 : -1;
 
         if (d < TABLE_R + T.r * 0.6) { // chegou na mesa
@@ -170,14 +172,14 @@ module.exports = {
 
       if (g.hp <= 0) return finish(false);
       if (!g.queue.length && !g.enemies.length && g.rest <= 0) {
-        if (g.wave >= WAVES.length) return finish(true);
+        if (g.wave >= waves.length) return finish(true);
         nextWave();
       }
     }
 
     return {
       step,
-      view: () => ({ sub: g.sub, wave: g.wave, waves: WAVES.length, hp: g.hp, hp0: HP0, result: g.result, playing: [...g.bodies.keys()] }),
+      view: () => ({ sub: g.sub, wave: g.wave, waves: waves.length, hp: g.hp, hp0: HP0, result: g.result, playing: [...g.bodies.keys()] }),
       frame: () => ({
         sub: g.sub, tm: +g.t.toFixed(2), hp: g.hp, n: g.total,
         p: [...g.bodies.values()].map(b => [b.id, Math.round(b.x), Math.round(b.y), 1, b.dashT > 0 ? 1 : 0, +(b.cd / DASH_CD).toFixed(2)]),

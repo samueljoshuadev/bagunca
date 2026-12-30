@@ -5,7 +5,7 @@ const { body, drive, collide, DASH_CD } = require('./fisica');
 
 const CX = 800, CY = 450;
 const R0 = 390; // raio inicial da boia
-const ROUNDS = 5;
+
 const INTRO = 7, COUNT = 3, END = 4;
 const MOVE = { acc: 1150, drag: 2.5, dash: 620 }; // escorregadio de propósito
 const HIT = { bounce: 0.9, shove: 430 };
@@ -24,6 +24,7 @@ module.exports = {
   intro: INTRO,
 
   create(api) {
+    const ROUNDS = api.settings.short ? 3 : 5;
     const g = { sub: 'intro', t: 0, clock: 0, round: 0, R: R0, bodies: new Map(), scores: {}, out: [], n0: 0, winner: null, ranking: null };
     for (const p of api.players()) g.scores[p.id] = 0;
 
@@ -56,7 +57,8 @@ module.exports = {
     function finish() {
       g.sub = 'final'; g.t = 0;
       g.ranking = Object.keys(g.scores).sort((a, b) => g.scores[b] - g.scores[a]);
-      if (g.ranking.length >= 2) api.award(g.ranking[0]);
+      g.winners = g.ranking.filter(id=>g.scores[id]===g.scores[g.ranking[0]]);
+      if (g.ranking.length >= 2) for(const id of g.winners) api.award(id);
       api.changed();
     }
 
@@ -71,7 +73,7 @@ module.exports = {
 
       const playing = g.sub === 'play';
       // A boia começa a murchar depois de 6 s e não para mais.
-      if (playing && g.t > 6) g.R = Math.max(0, g.R - (g.R > 150 ? 10 : 5) * dt);
+      if (playing && g.t > 6) g.R = Math.max(0, g.R - (g.R > 150 ? 10 : 5) * dt * (api.settings.hard ? 1.5 : 1));
 
       const alive = [...g.bodies.values()].filter(b => b.alive);
       for (const b of alive) if (drive(b, api.input(b.id), dt, MOVE)) api.emit({ e: 'dash', id: b.id });
@@ -104,7 +106,7 @@ module.exports = {
 
     return {
       step,
-      view: () => ({ sub: g.sub, round: g.round, rounds: ROUNDS, scores: g.scores, winner: g.winner, out: g.out, ranking: g.ranking, playing: [...g.bodies.keys()] }),
+      view: () => ({ sub: g.sub, round: g.round, rounds: ROUNDS, scores: g.scores, winner: g.winner, out: g.out, ranking: g.ranking, winners:g.winners, playing: [...g.bodies.keys()] }),
       frame: () => ({
         sub: g.sub, tm: +g.t.toFixed(2), R: Math.round(g.R),
         p: [...g.bodies.values()].map(b => [b.id, Math.round(b.x), Math.round(b.y), b.alive ? 1 : 0, b.dashT > 0 ? 1 : 0, +(b.cd / DASH_CD).toFixed(2)]),

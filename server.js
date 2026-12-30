@@ -9,7 +9,7 @@ const os = require('os');
 const { WebSocketServer } = require('ws');
 const QRCode = require('qrcode');
 
-const PORT = Number(process.env.PORT) || 3210;
+let PORT = Number(process.env.PORT ?? 3210);
 const TIME = Number(process.env.TIME) || 1; // >1 acelera o jogo (só para teste)
 const PUB = path.join(__dirname, 'public');
 function lanIp() {
@@ -142,4 +142,7 @@ setInterval(()=>{
   last=now;
   for(const r of rooms.values()) r.tick(dt);
 },1000/60);
-server.listen(PORT,process.env.HOST || '0.0.0.0',()=>console.log('BAGUNÇA no ar',origin || 'http://localhost:'+PORT+'/tv'));
+server.listen(PORT,process.env.HOST || '0.0.0.0',()=>{
+  PORT=server.address().port;
+  console.log('BAGUNÇA no ar',origin || 'http://localhost:'+PORT+'/tv');
+});

@@ -73,3 +73,49 @@ for(const n of [5,12])test('partidas completas com '+n+' jogadores',()=>{
   assert.equal(back.state.history.length,tv.state.games.length);
   r.close();next.r.close();
 });
+test('Copa de três jogos, modo curto e empate na minoria',()=>{
+  const {r,pads,tv,run}=fixture(4);
+  const host=pads[0];
+  host.command({t:'settings',short:true,hard:true});
+  host.command({t:'cup'});
+  for(const game of ['minoria','sinal','ceia']){
+    host.command({t:'start',game});r.tick(.1);
+    if(game==='minoria'){
+      run(g=>g.sub==='choose');
+      pads.forEach((p,i)=>p.command({t:'g',round:1,a:i%2}));
+      r.tick(.1);
+      assert.deepEqual(tv.state.game.best,[]);
+      run(g=>g.round===2);
+      pads.forEach((p,i)=>p.command({t:'g',round:2,a:i?1:0}));
+      r.tick(.1);
+      assert.deepEqual(tv.state.game.best,[host.id]);
+    }
+    if(game==='sinal'){
+      assert.equal(tv.state.game.rounds,3);
+      run(g=>g.sub==='wait');
+      host.command({t:'g',round:1,a:'tap'});
+      run(g=>g.sub==='go');
+      for(const p of pads)p.command({t:'g',round:1,a:'tap'});
+      r.tick(.1);
+      assert.deepEqual(tv.state.game.best,[pads[1].id]);
+    }
+    if(game==='ceia')assert.equal(tv.state.game.waves,4);
+    run(g=>g.sub==='final');
+    host.command({t:'back'});r.tick(.1);
+    if(game==='minoria'){
+      host.command({t:'start',game});r.tick(.1);
+      assert.equal(tv.state.phase,'lobby');
+    }
+  }
+  assert.equal(tv.state.cup.done,true);
+  assert.equal(tv.state.cup.table[host.id].points,1);
+  r.close();
+});
+test('abandono do anfitrião transfere a coroa',t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  const {pads,tv,r}=fixture(3);
+  pads[0].close();
+  t.mock.timers.tick(30001);r.tick(.1);
+  assert.equal(tv.state.host,pads[1].id);
+  r.close();
+});
