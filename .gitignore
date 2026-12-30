@@ -1,0 +1,15 @@
+node_modules/
+.claude/
+.codex/
+.vscode/
+.idea/
+.DS_Store
+._*
+.env*
+*.log
+*.pem
+*.key
+*.p12
+*.zip
+.data/
+coverage/

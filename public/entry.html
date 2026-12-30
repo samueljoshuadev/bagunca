@@ -1,0 +1,10 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bagunça · Entrar</title>
+<link rel="stylesheet" href="/club.css">
+<body class="entry"><main><h1>BAGUNÇA</h1>
+<form><label for="code">Código da sala</label>
+<input id="code" name="s" required maxlength="8" pattern="[A-Fa-f0-9]{8}" autocapitalize="characters" autocomplete="off">
+<button>Entrar pelo celular</button></form><a href="/tv">Abrir nova sala na TV →</a></main>
+<script>document.querySelector('form').onsubmit=()=>{const c=document.querySelector('input');c.value=c.value.toUpperCase()}</script>
+</body></html>

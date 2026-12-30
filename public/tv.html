@@ -110,6 +110,7 @@ body[data-dom] #cv,body[data-dom] #hud,body[data-dom] #banner,body[data-dom] #ov
 #sound{z-index:3}
 @media (prefers-reduced-motion:reduce){.who.new,.ocard,.rank li{animation:none}}
 </style>
+<link rel="stylesheet" href="/club.css">
 </head>
 <body data-phase="lobby">
 
@@ -122,8 +123,8 @@ body[data-dom] #cv,body[data-dom] #hud,body[data-dom] #banner,body[data-dom] #ov
       <p class="tag">Jogos de festa. A TV é a tela, o celular de cada um é o controle.</p>
     </div>
     <div class="qr">
-      <img src="/qr.svg" alt="QR code para entrar na sala">
-      <div><span>Aponte a câmera ou digite</span><b id="url"></b><small>Todo mundo no mesmo Wi-Fi</small></div>
+      <img id="qr" alt="QR code para entrar na sala">
+      <div><span>Aponte a câmera ou digite</span><b id="url"></b><small>Use o link ou o código da sala</small></div>
     </div>
   </aside>
   <section class="main">
@@ -205,14 +206,16 @@ const sfx = {
 
 // ---------- Conexão ----------
 function connect() {
-  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?role=tv`);
+  const code = new URLSearchParams(location.search).get('s');
+  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?role=tv&s=${code}`);
+  ws.onopen = () => cmd({t:'hello'});
   ws.onmessage = e => {
     const m = JSON.parse(e.data);
     if (m.t === 's') { S = m; S._at = performance.now(); onState(); } // _at: quando chegou, para os cronômetros descontarem o atraso
     else if (m.t === 'f') { F = m; for (const ev of m.ev) onEvent(ev); }
     else if (m.t === 'toast') toast(m.msg);
   };
-  ws.onclose = () => setTimeout(connect, 1000);
+  ws.onclose = e => e.code===4004 ? location.replace('/') : setTimeout(connect,1000);
 }
 
 function toast(msg) {
@@ -236,6 +239,7 @@ function onState() {
   const host = S.url.replace(/^https?:\/\//, '');
   $('#url').textContent = host; $('#hudUrl').textContent = host;
   if (S.phase === 'lobby') {
+    if (!$('#qr').src) $('#qr').src='/qr.svg?s='+S.code;
     F = null; ents.clear(); lastSub = ''; cdShown = 0;
     delete document.body.dataset.dom; for (const k in DOMGAMES) DOMGAMES[k].tv.reset();
     hideOverlay(); banner('');
@@ -503,7 +507,16 @@ addEventListener('keydown', e => {
 });
 addEventListener('pointerdown', unlock);
 
-connect();
+async function openTV(){
+  if (new URLSearchParams(location.search).get('s')) return connect();
+  try {
+    const res=await fetch('/rooms',{method:'POST'});
+    if(!res.ok) throw Error();
+    history.replaceState(null,'','/tv?s='+await res.text());
+    connect();
+  } catch { toast('Não foi possível abrir sala. Recarregue para tentar novamente.'); }
+}
+openTV();
 requestAnimationFrame(loop);
 </script>
 </body>

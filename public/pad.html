@@ -81,6 +81,7 @@ input:focus{border-color:var(--sun)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 [hidden]{display:none!important}
 </style>
+<link rel="stylesheet" href="/club.css">
 </head>
 <body>
 
@@ -123,13 +124,13 @@ const EMOJIS = ['🦊', '🐼', '🦁', '🐸', '🐙', '🦄', '🐧', '🐯', 
 const DASH_CD = 1300;
 
 // Identidade guardada no aparelho: se a tela apagar ou a página recarregar, o jogador volta sozinho.
-const slot = new URLSearchParams(location.search).get('p') || '';
+const params=new URLSearchParams(location.search);
+const slot='.'+params.get('s')+'.'+(params.get('p') || '');
 const store = {
   get(k) { try { return localStorage.getItem(k + slot); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k + slot, v); } catch {} },
 };
-let id = store.get('bagunca.id');
-if (!id) { id = Math.random().toString(36).slice(2) + Date.now().toString(36); store.set('bagunca.id', id); }
+let id = null;
 let saved = null; try { saved = JSON.parse(store.get('bagunca.me')); } catch {}
 
 let ws = null, S = null, me = null, view = 'boot', editing = false, pick = EMOJIS[0];
@@ -140,15 +141,28 @@ const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch {
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('on'), 2400); }
 
 function connect() {
-  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?role=pad&id=${encodeURIComponent(id)}`);
-  ws.onopen = () => { $('#off').hidden = true; if (saved) send({ t: 'join', ...saved }); };
+  const code = new URLSearchParams(location.search).get('s');
+  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?role=pad&s=${code}`);
+  ws.onopen = () => send({t:'hello', resume:store.get('session')});
   ws.onmessage = e => {
     const m = JSON.parse(e.data);
+    if (m.t==='session') {
+      id=m.id; store.set('session',m.token);
+      $('#off').hidden=true;
+      if(saved) send({t:'join',...saved});
+    }
     if (m.t === 's') { S = m; S._at = performance.now(); render(); }
     else if (m.t === 'buzz') buzz(250);
     else if (m.t === 'toast') toast(m.msg);
   };
-  ws.onclose = () => { $('#off').hidden = false; setTimeout(connect, 1000); };
+  ws.onclose = e => {
+    if ([4001,4003,4004].includes(e.code)) {
+      $('#off').hidden=false;
+      $('#off').textContent=e.code===4001?'Sessão aberta em outra aba':'Você saiu da sala. Volte à página inicial.';
+      $('#fx').replaceChildren();
+      return;
+    }
+ $('#off').hidden = false; setTimeout(connect, 1000); };
 }
 
 function show(v) {
@@ -201,7 +215,7 @@ $('#jf').addEventListener('submit', e => {
 // ---------- Sala ----------
 function renderLobby() {
   const host = S.host === id, hp = S.players.find(p => p.id === S.host), on = S.players.filter(p => p.on).length;
-  const sig = JSON.stringify([host, hp && hp.name, on, me.name, me.emoji, me.tro]);
+  const sig = JSON.stringify({...S,_at:0});
   if (sig === lobbySig) return; lobbySig = sig;
   const head = `<div class="me"><span class="av">${me.emoji}</span><div><b>${esc(me.name)}</b><small>${on} na sala${me.tro ? ' · 🏆 ' + me.tro : ''}</small></div><button class="link" id="edit">trocar</button></div>`;
   const body = host
@@ -212,9 +226,18 @@ function renderLobby() {
           <span class="go">${need ? `Precisa de ${g.min} ${g.min === 1 ? 'jogador' : 'jogadores'}` : 'Jogar ▶'}</span></button>`;
       }).join('')
     : `<div class="wait"><div class="big">📺</div><div>Olha pra TV.<br>${hp ? esc(hp.name) : 'O anfitrião'} está escolhendo o jogo.</div></div>`;
-  $('#lobby').innerHTML = head + body;
+  const list=S.players.filter(p=>p.id!==id).map(p=>
+    `<button data-remove="${p.id}">Remover ${esc(p.name)}${p.on?'':' · offline'}</button>`).join('');
+  const results=S.history.map(h=>`<div>${new Date(h.at).toLocaleString('pt-BR')} · ${esc(h.game)} · ${esc(h.result)}</div>`).join('');
+  const rank=S.ranking.map(p=>`<div>${p.emoji} ${esc(p.name)} · 🏆 ${p.tro}</div>`).join('');
+  const panel=`<details class="club"><summary>Sala ${S.code} · Placar e histórico</summary>
+    ${rank || 'Conclua uma partida para pontuar.'}<hr>${results}</details>
+    ${host && list ? '<details class="club"><summary>Gerenciar jogadores</summary>'+list+'</details>':''}`;
+  $('#lobby').innerHTML = head + panel + body;
 }
 $('#lobby').addEventListener('click', e => {
+  const kick=e.target.closest('[data-remove]');
+  if(kick && confirm(kick.textContent+'?')) send({t:'kick',id:kick.dataset.remove});
   if (e.target.closest('#edit')) { editing = true; render(); return; }
   const g = e.target.closest('[data-g]');
   if (g && !g.disabled) send({ t: 'start', game: g.dataset.g });

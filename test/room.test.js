@@ -1,0 +1,75 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {EventEmitter}=require('node:events');
+const create=require('../lib/room');
+function fixture(n, saved={records:{},board:{},history:[]}) {
+  const r=create('ABCD1234','http://localhost',saved,()=>{});
+  function client(tv=false,token,local=false) {
+    const ws=Object.assign(new EventEmitter(),{
+      readyState:1,
+      send(raw){
+        const m=JSON.parse(raw);
+        if(m.t==='s')this.state=m;
+        if(m.t==='session') Object.assign(this,{id:m.id,token:m.token});
+      },
+      close(){this.readyState=3;this.emit('close');}
+    });
+    r.attach(ws,tv,local,token);
+    if(!tv) ws.command({t:'join',name:'P'+pads.length});
+    r.tick(.02);
+    return ws;
+  }
+  const pads=[];
+  const tv=client(true);
+  for(let i=0;i<n;i++)pads.push(client());
+  function run(until){
+    for(let i=0;i<70000;i++) {
+      if(until(tv.state.game))return;
+      r.tick(.1);
+    }
+    assert.fail('Sem progresso em '+tv.state.game?.sub);
+  }
+  return {r,pads,tv,client,saved,run};
+}
+test('lotação, remoção, reconexão e separação das mãos',()=>{
+  const {r,pads,tv,client}=fixture(12);
+  const [host,p]=pads;
+  assert.equal(tv.state.players.length,12);
+  assert.equal(tv.command,undefined);
+  p.command({t:'start',game:'fachada'});r.tick(.1);
+  assert.equal(tv.state.phase,'lobby');
+  host.command({t:'start',game:'fachada'});r.tick(.1);
+  assert.equal(tv.state.me,undefined);
+  assert.equal(tv.state.game.hands,null);
+  const hand=p.state.me.hand;
+  p.close();
+  const back=client(false,p.token);
+  assert.deepEqual(back.state.me.hand,hand);
+  assert.equal(back.id,p.id);
+  assert.equal(client(false,p.id).state.me,undefined);
+  host.command({t:'back'});
+  host.command({t:'kick',id:back.id});r.tick(.1);
+  assert.equal(tv.state.players.length,11);
+  pads[3].close();r.sweep(Date.now()+61000);r.tick(.1);
+  assert.equal(tv.state.players.length,10);
+  r.close();
+});
+for(const n of [5,12])test('partidas completas com '+n+' jogadores',()=>{
+  const {r,tv,pads,run,saved}=fixture(n);
+  for(const g of tv.state.games){
+    pads[0].command({t:'start',game:g.key});
+    r.tick(.02);
+    assert.equal(tv.state.game.key,g.key);
+    run(game=>game.sub==='final');
+    assert.equal(saved.history[0].game,g.name);
+    pads[0].command({t:'back'});r.tick(.1);
+    assert.equal(tv.state.phase,'lobby');
+  }
+  assert.equal(saved.history.length,tv.state.games.length);
+  const next=fixture(0,saved);
+  const back=next.client(false,pads[0].token);
+  assert.equal(back.state.players[0].tro,tv.state.players[0].tro);
+  assert.equal(back.state.history.length,tv.state.games.length);
+  r.close();next.r.close();
+});

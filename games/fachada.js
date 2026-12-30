@@ -111,12 +111,12 @@ module.exports = {
         g.deck.push(...s.hand); shuffle(g.deck); s.hand = g.deck.splice(0, HAND);
         return quick(id, `${nm(id)} trocou a mão inteira.`);
       }
-      const R = ROLE[m.role];
+      const R = Object.hasOwn(ROLE,m.role) && ROLE[m.role];
       if (m.kind !== 'role' || !R) return;
       let target = null, card = null;
       if (R.target) {
         target = String(m.target || '');
-        const ts = g.P[target];
+        const ts = Object.hasOwn(g.P,target) && g.P[target];
         if (!ts || target === id || ts.shield) return;
       }
       if (R.card) { card = m.card | 0; if (card < 0 || card >= s.hand.length) return; }
